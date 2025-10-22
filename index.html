@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>じゃんけんキャラ進化ゲーム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    }
+    button {
+      font-size: 24px;
+      margin: 10px;
+      padding: 10px 30px;
+    }
+    #result {
+      font-size: 20px;
+      margin-top: 20px;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+    .win-animate {
+      color: green;
+      transform: scale(1.3);
+    }
+    #character {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #f8f8f8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+  margin-top: 40px;
+      margin-top: 30px;
+    }
+    #character img {
+      transition: transform 0.3s ease;
+      transform: scale(1);
+      max-width: 300px;
+      height: auto;
+    }
+    #endMessage {
+      font-size: 24px;
+      color: blue;
+      display: none;
+      margin-top: 30px;
+    }
+    #retryButton {
+      display: none;
+      margin-top: 20px;
+      font-size: 20px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>じゃんけんキャラ進化ゲーム</h1>
+  <p>勝つたびにキャラクターが変わるよ！1回でも負けたら最初から！5勝でゲームクリア！</p>
+  <div>
+    <button onclick="play('グー')">グー</button>
+    <button onclick="play('チョキ')">チョキ</button>
+    <button onclick="play('パー')">パー</button>
+  </div>
+  <div id="result"></div>
+  <div id="winCount" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:bold;color:black;z-index:10;"></div>
+  <div id="overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;
+    background:black;opacity:0;pointer-events:none;transition:opacity 1s;"></div>
+  <div id="victoryImage" style="display:none;position:fixed;top:50%;left:50%;
+    transform:translate(-50%,-50%);z-index:10;">
+    <img src="reward1.png" style="width:800px;height:1216px;object-fit:contain;" style="max-width:90vw;max-height:90vh;">
+  </div>
+  <div id="character">
+    <img id="charImage" src="char0.png" style="width:800px;height:1216px;object-fit:contain;" alt="キャラ画像">
+  </div>
+  <div id="endMessage">🎉ゲームクリア！おめでとう！🎉</div>
+  <button id="retryButton" onclick="resetGame()">再チャレンジ</button>
+
+  <script>
+    let winCount = 0;
+    const charImages = ["char0.png", "char1.png", "char2.png", "char3.png", "char4.png", "char5.png"];
+
+    function play(playerChoice) {
+      if (winCount >= 5) return;
+
+      const choices = ['グー', 'チョキ', 'パー'];
+      const computerChoice = choices[Math.floor(Math.random() * 3)];
+
+      let result = '';
+      const resultElem = document.getElementById('result');
+      resultElem.classList.remove("win-animate");
+
+      if (playerChoice === computerChoice) {
+        result = `あいこ！(${playerChoice} vs ${computerChoice})`;
+      } else if (
+        (playerChoice === 'グー' && computerChoice === 'チョキ') ||
+        (playerChoice === 'チョキ' && computerChoice === 'パー') ||
+        (playerChoice === 'パー' && computerChoice === 'グー')
+      ) {
+        winCount++;
+        result = `あなたの勝ち！(${playerChoice} vs ${computerChoice})`;
+        resultElem.classList.add("win-animate");
+      } else {
+        winCount = 0;
+        document.getElementById('charImage').src = charImages[0];
+        document.getElementById('winCount').textContent = `勝利数: ${winCount}`;
+      const scale = 1 + winCount * 0.1;
+      document.getElementById('charImage').style.transform = `scale(${scale})`;
+      document.getElementById('winCount').style.fontSize = `${20 + winCount * 4}px`;
+        document.getElementById('endMessage').style.display = 'none';
+        document.getElementById('retryButton').style.display = 'none';
+        result = `あなたの負け…最初からやり直し！(${playerChoice} vs ${computerChoice})`;
+        document.getElementById('charImage').src = charImages[0];
+      }
+
+      resultElem.textContent = result;
+      document.getElementById('winCount').textContent = `勝利数: ${winCount}`;
+      const scale = 1 + winCount * 0.1;
+      document.getElementById('charImage').style.transform = `scale(${scale})`;
+      document.getElementById('winCount').style.fontSize = `${20 + winCount * 4}px`;
+
+      if (winCount <= 5) {
+        document.getElementById('charImage').src = charImages[winCount];
+      }
+
+      if (winCount === 5) {
+        document.getElementById('endMessage').style.display = 'block';
+        document.getElementById('retryButton').style.display = 'inline-block';
+        document.getElementById('overlay').style.opacity = 1;
+        document.getElementById("charImage").style.display = "none";
+        setTimeout(() => {
+          document.getElementById('victoryImage').style.display = 'block';
+        }, 1000);
+      }
+    }
+
+    function resetGame() {
+      winCount = 0;
+      document.getElementById('result').textContent = '';
+      document.getElementById('winCount').textContent = `勝利数: ${winCount}`;
+      const scale = 1 + winCount * 0.1;
+      document.getElementById('charImage').style.transform = `scale(${scale})`;
+      document.getElementById('winCount').style.fontSize = `${20 + winCount * 4}px`;
+      document.getElementById('charImage').src = charImages[0];
+      document.getElementById('endMessage').style.display = 'none';
+      document.getElementById('retryButton').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
